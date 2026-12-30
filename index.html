@@ -20,6 +20,7 @@ h1{font-size:19px;margin:0}
 .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:7px;font-size:13px}
 .chip,.tools label,.tools button,.row button,.row select{border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:14px;padding:3px 10px;cursor:pointer;font:inherit}
 .chip.on{background:var(--accs);border-color:var(--acc);color:var(--acc);font-weight:600}
+.row input[type=date]{border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:14px;padding:2px 8px;font:inherit}
 .row input[type=text]{border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:14px;padding:3px 10px;font:inherit;min-width:180px}
 .lbl{color:var(--mut)}
 .prog{display:none;margin-top:8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
@@ -54,7 +55,8 @@ dialog input{width:100%;padding:6px;margin:6px 0;border:1px solid var(--line);bo
   td.org .km{display:inline;margin-left:6px}
   td.ex{position:absolute;right:10px;top:8px;width:auto}
   td.go{display:inline-block;width:auto}
-  .row input[type=text]{min-width:0;flex:1}
+  .row input[type=date]{border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:14px;padding:2px 8px;font:inherit}
+.row input[type=text]{min-width:0;flex:1}
 }
 </style>
 </head>
@@ -67,6 +69,17 @@ dialog input{width:100%;padding:6px;margin:6px 0;border:1px solid var(--line);bo
     <button data-tab="위원">위원 모집<span class="n" id="n위원"></span></button>
     <button data-tab="임원">임원·고위직 채용<span class="n" id="n임원"></span></button>
     <button data-tab="키워드">키워드 검색<span class="n" id="n키워드"></span></button>
+  </div>
+  <div class="row" id="qRow">
+    <span class="lbl">검색</span>
+    <select id="qf" title="검색할 필드">
+      <option value="all">전체 필드</option><option value="기관명">기관명</option><option value="제목">제목</option>
+      <option value="게시판">게시판</option><option value="url">링크주소</option>
+    </select>
+    <input type="text" id="q" placeholder="예: 경기 진흥원  /  평가위원 -주민  /  AI|데이터">
+    <span class="lbl">마감</span><input type="date" id="dFrom" title="마감일 시작"><span class="lbl">~</span><input type="date" id="dTo" title="마감일 끝">
+    <span class="lbl">등록</span><input type="date" id="rFrom" title="등록일 시작"><span class="lbl">~</span><input type="date" id="rTo" title="등록일 끝">
+    <button id="qClear">초기화</button>
   </div>
   <div class="row" id="kwRow" hidden>
     <input type="text" id="kw" placeholder="키워드 (쉼표로 여러 개) 예: 스마트도시, 심사위원">
@@ -180,7 +193,23 @@ function pool(tab){
     out.push(Object.assign({id:'i'+out.length, 마감일:'', 첫발견:'', 비고:'제목 색인'}, x, o?{lat:o[0],lon:o[1]}:{})); }
   return out;
 }
+// 검색어: 공백=AND, a|b=OR, -x=제외
+function qMatch(p){
+  const q=$('q').value.trim(); if(!q) return true;
+  const f=$('qf').value, txt = (f==='all' ? [p.기관명,p.제목,p.게시판,p.url,p.시도,p.접수기간,p.비고].join(' ') : (p[f]||'')).toLowerCase().replace(/\s+/g,' ');
+  const flat = txt.replace(/\s/g,'');
+  return q.toLowerCase().split(/\s+/).every(t=>{ const neg=t.startsWith('-'); if(neg) t=t.slice(1); if(!t) return true;
+    const hit=t.split('|').some(x=>x && flat.includes(x)); return neg?!hit:hit; });
+}
+function dateOk(p){
+  const a=$('dFrom').value,b=$('dTo').value,c=$('rFrom').value,d=$('rTo').value;
+  if((a||b) && !p.마감일) return false;
+  if(a && p.마감일<a) return false; if(b && p.마감일>b) return false;
+  if(c && (p.등록일||'')<c) return false; if(d && (p.등록일||'')>d) return false;
+  return true;
+}
 function visible(p){
+  if(!qMatch(p) || !dateOk(p)) return false;
   const dd=dday(p.마감일);
   if(!$('fClosed').checked && dd!==null && dd<0) return false;
   if(!$('fEx').checked && (isEx(p)||lx(p))) return false;
@@ -283,6 +312,9 @@ async function init(){
   ['fClosed','fEx','fTodayOnly'].forEach(k=>{ $(k).checked=ls.get('f_'+k,false); $(k).onchange=()=>{ls.set('f_'+k,$(k).checked);render();}; });
   $('sort').value = ls.get('sort','mix'); $('w').value = ls.get('w','20');
   $('sort').onchange=()=>{ls.set('sort',$('sort').value);render();}; $('w').onchange=()=>{ls.set('w',$('w').value);render();};
+  ['q','qf','dFrom','dTo','rFrom','rTo'].forEach(k=>{ const v=ls.get('s_'+k,null); if(v!==null) $(k).value=v;
+    $(k).addEventListener(k==='q'?'input':'change', ()=>{ ls.set('s_'+k,$(k).value); render(); }); });
+  $('qClear').onclick=()=>{ ['q','dFrom','dTo','rFrom','rTo'].forEach(k=>{ $(k).value=''; ls.set('s_'+k,''); }); $('qf').value='all'; ls.set('s_qf','all'); render(); };
   $('kw').value = ls.get('kw',''); $('kw').oninput=()=>{ls.set('kw',$('kw').value);render();};
   $('tabs').onclick = e => { const b=e.target.closest('button'); if(!b) return; TAB=b.dataset.tab; ls.set('tab',TAB); render(); };
   $('loc').onkeydown = async e => { if(e.key!=='Enter'||!$('loc').value.trim()) return;
