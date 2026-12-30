@@ -5,30 +5,38 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>위원 모집 공고</title>
 <style>
-:root{--bg:#f7f7f8;--card:#fff;--fg:#1c1c1f;--mut:#6b6b73;--line:#e2e2e6;--acc:#1f5fd1;--today:#fff4c2;--todayb:#e0a800;--urg:#c62828;--ok:#1b7a35;--bar:#1f5fd1}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#121214;--card:#1b1b1f;--fg:#ececef;--mut:#a0a0aa;--line:#2d2d33;--acc:#7aa7ff;--today:#3a3110;--todayb:#e5c15a;--urg:#ff7070;--ok:#6fd38a;--bar:#7aa7ff}}
+:root{--bg:#f7f7f8;--card:#fff;--fg:#1c1c1f;--mut:#6b6b73;--line:#e2e2e6;--acc:#1f5fd1;--accs:#e8effc;--today:#fff4c2;--todayb:#e0a800;--urg:#c62828;--ok:#1b7a35;--bar:#1f5fd1}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#121214;--card:#1b1b1f;--fg:#ececef;--mut:#a0a0aa;--line:#2d2d33;--acc:#7aa7ff;--accs:#1d2a44;--today:#3a3110;--todayb:#e5c15a;--urg:#ff7070;--ok:#6fd38a;--bar:#7aa7ff}}
+:root[data-theme=dark]{--bg:#121214;--card:#1b1b1f;--fg:#ececef;--mut:#a0a0aa;--line:#2d2d33;--acc:#7aa7ff;--accs:#1d2a44;--today:#3a3110;--todayb:#e5c15a;--urg:#ff7070;--ok:#6fd38a;--bar:#7aa7ff}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 'Malgun Gothic','Apple SD Gothic Neo',system-ui,sans-serif}
-header{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 16px 8px;border-bottom:1px solid var(--line)}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 16px 8px;border-bottom:1px solid var(--line)}
 h1{font-size:19px;margin:0}
 .meta{color:var(--mut);font-size:12.5px;margin-top:2px}
+.tabs{display:flex;gap:4px;margin-top:8px;border-bottom:1px solid var(--line)}
+.tabs button{border:0;background:none;color:var(--mut);font:inherit;font-weight:600;padding:6px 12px;border-bottom:3px solid transparent;cursor:pointer}
+.tabs button.on{color:var(--acc);border-bottom-color:var(--acc)}
+.tabs .n{font-weight:400;font-size:12px;margin-left:3px}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:7px;font-size:13px}
+.chip,.tools label,.tools button,.row button,.row select{border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:14px;padding:3px 10px;cursor:pointer;font:inherit}
+.chip.on{background:var(--accs);border-color:var(--acc);color:var(--acc);font-weight:600}
+.row input[type=text]{border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:14px;padding:3px 10px;font:inherit;min-width:180px}
+.lbl{color:var(--mut)}
 .prog{display:none;margin-top:8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
-.prog.on{display:block}
-.prog b{color:var(--acc)}
+.prog.on{display:block} .prog b{color:var(--acc)}
 .track{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:6px}
 .fill{height:100%;width:0;background:var(--bar);transition:width .6s}
-.tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;font-size:13px}
-.tools label,.tools button{border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:14px;padding:3px 10px;cursor:pointer;font:inherit}
 .legend{display:inline-flex;align-items:center;gap:4px;color:var(--mut)}
 .sw{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--today);border:1px solid var(--todayb)}
 main{padding:10px 16px 40px}
 table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden}
-th,td{padding:8px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th,td{padding:8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 th{font-size:12.5px;color:var(--mut);font-weight:600;background:var(--card)}
 td.dl{white-space:nowrap;font-weight:700}
 td.dl .d{display:block;font-size:12px;font-weight:600}
 .urg{color:var(--urg)} .soon{color:var(--ok)} .unk{color:var(--mut);font-weight:400}
-td.url{font-size:12px;color:var(--mut);word-break:break-all;max-width:320px}
+td.org .km{display:block;font-size:12px;color:var(--mut)}
+td.url{font-size:12px;color:var(--mut);word-break:break-all;max-width:300px}
 td.go a{display:inline-block;padding:3px 10px;border-radius:12px;background:var(--acc);color:#fff;text-decoration:none;white-space:nowrap}
 tr.today td{background:var(--today)}
 tr.today td:first-child{box-shadow:inset 4px 0 0 var(--todayb)}
@@ -40,20 +48,50 @@ dialog{border:1px solid var(--line);border-radius:10px;background:var(--card);co
 dialog input{width:100%;padding:6px;margin:6px 0;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg)}
 @media (max-width:760px){
   thead{display:none} table,tbody,tr,td{display:block;width:100%}
-  tr{border-bottom:1px solid var(--line);padding:8px 10px;position:relative}
+  tr{border-bottom:1px solid var(--line);padding:8px 40px 8px 10px;position:relative}
   td{border:0;padding:2px 0} td.url{max-width:none}
   td.dl{display:inline-block;width:auto;margin-right:8px} td.org{display:inline-block;width:auto;color:var(--mut)}
+  td.org .km{display:inline;margin-left:6px}
   td.ex{position:absolute;right:10px;top:8px;width:auto}
   td.go{display:inline-block;width:auto}
+  .row input[type=text]{min-width:0;flex:1}
 }
 </style>
 </head>
 <body>
 <header>
-  <h1>위원 모집 공고 <span id="scope" class="meta"></span></h1>
+  <h1>위원 모집 공고</h1>
   <div class="meta" id="meta">불러오는 중…</div>
   <div class="prog" id="prog"><span id="ptext"></span><div class="track"><div class="fill" id="pfill"></div></div></div>
-  <div class="tools">
+  <div class="tabs" id="tabs">
+    <button data-tab="위원">위원 모집<span class="n" id="n위원"></span></button>
+    <button data-tab="임원">임원·고위직 채용<span class="n" id="n임원"></span></button>
+    <button data-tab="키워드">키워드 검색<span class="n" id="n키워드"></span></button>
+  </div>
+  <div class="row" id="kwRow" hidden>
+    <input type="text" id="kw" placeholder="키워드 (쉼표로 여러 개) 예: 스마트도시, 심사위원">
+    <button id="btnKwDeep" title="PC가 전체 기관 게시판을 이 키워드로 다시 검색">전체기관 정밀검색 요청</button>
+    <span class="lbl" id="kwInfo"></span>
+  </div>
+  <div class="row" id="regions"></div>
+  <div class="row">
+    <span class="lbl">정렬</span>
+    <select id="sort">
+      <option value="mix">마감 임박 + 가까운 순</option>
+      <option value="dead">마감 임박순</option>
+      <option value="near">가까운 순</option>
+    </select>
+    <span class="lbl" id="wLbl">비중</span>
+    <select id="w" title="마감 1일을 거리 몇 km와 같게 볼지">
+      <option value="5">1일 = 5km</option><option value="10">1일 = 10km</option><option value="20">1일 = 20km</option>
+      <option value="50">1일 = 50km</option><option value="100">1일 = 100km</option>
+    </select>
+    <span class="lbl">내 위치</span>
+    <input type="text" id="loc" placeholder="주소·장소 입력 후 Enter (예: 수원시청)">
+    <button id="btnGeo" title="현재 위치 사용">📍 현재 위치</button>
+    <span class="lbl" id="locInfo"></span>
+  </div>
+  <div class="row tools">
     <span class="legend"><span class="sw"></span> 오늘 새로 수집</span>
     <label><input type="checkbox" id="fClosed"> 마감 포함</label>
     <label><input type="checkbox" id="fEx"> 해당없음·학습제외 보기</label>
@@ -71,75 +109,130 @@ dialog input{width:100%;padding:6px;margin:6px 0;border:1px solid var(--line);bo
 </main>
 <dialog id="dlg">
   <h3 style="margin-top:0">GitHub 연결 (기기마다 1회)</h3>
-  <p class="sub">'해당없음' 체크 저장과 '지금 업데이트' 요청에 필요합니다. 이 저장소에만 Contents 읽기·쓰기 권한을 준 Fine-grained 토큰을 넣으세요. 토큰은 이 기기 브라우저에만 저장됩니다.</p>
+  <p class="sub">'해당없음' 체크 저장, '지금 업데이트'·'정밀검색' 요청에 필요합니다. 이 저장소에만 Contents 읽기·쓰기 권한을 준 Fine-grained 토큰을 넣으세요. 토큰은 이 기기 브라우저에만 저장됩니다.</p>
   <input id="tok" type="password" placeholder="github_pat_…">
   <div style="display:flex;gap:8px;justify-content:flex-end"><button id="tokDel">삭제</button><button id="tokSave">저장</button></div>
 </dialog>
 <script src="config.js"></script>
 <script src="data/posts.js" onerror="0"></script>
 <script src="data/status.js" onerror="0"></script>
+<script src="data/index.js" onerror="0"></script>
 <script>
 const CFG = Object.assign({owner:'', repo:'', branch:'data', days:10}, window.SITE_CONFIG||{});
 const $ = id => document.getElementById(id);
-const ls = {get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const ls = {get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const token = () => ls.get('gh_token','');
 const online = !!(CFG.owner && CFG.repo) && location.protocol.startsWith('http');
 const ymd = d => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const TODAY = ymd(new Date());
 const SINCE = ymd(new Date(Date.now()-CFG.days*864e5));
-let POSTS = window.POSTS||{items:[]}, FB = {excluded:{}, restored:{}}, fbSha = null;
+let POSTS = window.POSTS||{items:[]}, INDEX = window.INDEX||{items:[]}, FB = {excluded:{}, restored:{}};
 
-async function gh(path, opt={}){
-  const h = {'Accept':'application/vnd.github+json'}; if(token()) h.Authorization='Bearer '+token();
-  const r = await fetch(`https://api.github.com/repos/${CFG.owner}/${CFG.repo}/contents/${path}?ref=${CFG.branch}&t=${Date.now()}`, Object.assign({headers:h, cache:'no-store'}, opt));
-  if(!r.ok) throw new Error(r.status);
-  return r.json();
-}
+// ── 지역 ──
+const SIDO = [['서울','서울'],['경기','경기'],['인천','인천'],['부산','부산'],['대구','대구'],['광주','광주'],['대전','대전'],['울산','울산'],['세종','세종'],
+  ['강원','강원'],['충북','충청북'],['충남','충청남'],['전북','전북|전라북'],['전남','전남|전라남'],['경북','경상북'],['경남','경상남'],['제주','제주'],['중앙','중앙']];
+const METRO = ['서울','경기','인천'];
+function regionOf(p){ const s=(p.시도||'')+' '+(p.기관명||'');
+  if(/전남광주/.test(s)) return /광주/.test(p.기관명||'')&&!/전남|전라남/.test(p.기관명||'')?'광주':'전남';
+  for(const [k,re] of SIDO) if(new RegExp('^('+re+')').test(p.시도||'')) return k;
+  for(const [k,re] of SIDO) if(k!=='중앙' && new RegExp(re).test(s)) return k;
+  return '중앙'; }
+let REG = new Set(ls.get('regions', METRO));   // 빈 집합 = 전국
+
+// ── 위치 ──
+let ME = ls.get('me', {lat:37.5665, lon:126.9780, label:'서울시청(기본)'});
+function km(p){ if(p.lat==null||p.lon==null||!ME) return null;
+  const R=6371, r=Math.PI/180, a=Math.sin((p.lat-ME.lat)*r/2)**2+Math.cos(ME.lat*r)*Math.cos(p.lat*r)*Math.sin((p.lon-ME.lon)*r/2)**2;
+  return 2*R*Math.asin(Math.sqrt(a)); }
+async function geocode(q){
+  const r = await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=kr&accept-language=ko&q='+encodeURIComponent(q));
+  const j = await r.json(); if(!j.length) throw new Error('없음'); return {lat:+j[0].lat, lon:+j[0].lon, label:q}; }
+
+// ── GitHub ──
+const API = p => `https://api.github.com/repos/${CFG.owner}/${CFG.repo}/contents/${p}`;
+const hdr = (raw) => { const h={'Accept': raw?'application/vnd.github.raw':'application/vnd.github+json'}; if(token()) h.Authorization='Bearer '+token(); return h; };
+async function getRaw(path){ const r=await fetch(API(path)+`?ref=${CFG.branch}&t=${Date.now()}`,{headers:hdr(true),cache:'no-store'}); if(!r.ok) throw new Error(r.status); return r.json(); }
 const b64d = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g,'')), c=>c.charCodeAt(0)));
-const b64e = s => btoa(String.fromCharCode(...new TextEncoder().encode(s)));
-async function getJson(path){ const j = await gh(path); let c=j.content;
-  if(!c && j.git_url){ const h={'Accept':'application/vnd.github+json'}; if(token()) h.Authorization='Bearer '+token(); c=(await (await fetch(j.git_url,{headers:h})).json()).content; } // 1MB 초과
-  return {data: JSON.parse(b64d(c)), sha: j.sha}; }
+const b64e = s => { const b=new TextEncoder().encode(s); let o=''; for(let i=0;i<b.length;i+=8192) o+=String.fromCharCode(...b.subarray(i,i+8192)); return btoa(o); };
+async function getJson(path){ const r=await fetch(API(path)+`?ref=${CFG.branch}&t=${Date.now()}`,{headers:hdr(false),cache:'no-store'}); if(!r.ok) throw new Error(r.status); const j=await r.json(); return {data:JSON.parse(b64d(j.content)), sha:j.sha}; }
 async function putJson(path, data, sha, msg){
-  const h = {'Accept':'application/vnd.github+json','Authorization':'Bearer '+token(),'Content-Type':'application/json'};
-  const r = await fetch(`https://api.github.com/repos/${CFG.owner}/${CFG.repo}/contents/${path}`, {method:'PUT', headers:h,
+  const r = await fetch(API(path), {method:'PUT', headers:Object.assign(hdr(false),{'Content-Type':'application/json'}),
     body: JSON.stringify({message:msg, content:b64e(JSON.stringify(data)), branch:CFG.branch, sha:sha||undefined})});
-  if(!r.ok) throw new Error(r.status); return (await r.json()).content.sha;
-}
+  if(!r.ok) throw new Error(r.status); return (await r.json()).content.sha; }
 
+// ── 표시 ──
+let TAB = ls.get('tab','위원');
 function dday(d){ if(!d) return null; return Math.round((new Date(d)-new Date(TODAY))/864e5); }
 function esc(s){ return String(s??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function isEx(p){ return !!FB.excluded[p.id] && !FB.restored[p.id]; }
+function lx(p){ return !!(p.학습제외 && !FB.restored[p.id]); }
+function kwList(){ return $('kw').value.split(',').map(s=>s.trim()).filter(Boolean); }
+function hasKw(t, ks){ const x=(t||'').replace(/\s/g,''); return ks.some(k=>x.includes(k.replace(/\s/g,''))); }
 
+function pool(tab){
+  const recent = p => (p.등록일||p.첫발견||'') >= SINCE;
+  if(tab!=='키워드') return POSTS.items.filter(p => recent(p) && (p.탭||['위원']).includes(tab));
+  const ks = kwList(); if(!ks.length) return [];
+  const seen = new Set(), out = [];
+  for(const p of POSTS.items) if(recent(p) && hasKw(p.제목,ks)){ out.push(p); seen.add(p.기관명+'|'+p.제목); }
+  for(const x of INDEX.items) if(recent(x) && hasKw(x.제목,ks) && !seen.has(x.기관명+'|'+x.제목)){
+    const o = POSTS.coords && POSTS.coords[x.기관명];
+    out.push(Object.assign({id:'i'+out.length, 마감일:'', 첫발견:'', 비고:'제목 색인'}, x, o?{lat:o[0],lon:o[1]}:{})); }
+  return out;
+}
+function visible(p){
+  const dd=dday(p.마감일);
+  if(!$('fClosed').checked && dd!==null && dd<0) return false;
+  if(!$('fEx').checked && (isEx(p)||lx(p))) return false;
+  if($('fTodayOnly').checked && p.첫발견!==TODAY) return false;
+  if(REG.size && !REG.has(regionOf(p))) return false;
+  return true;
+}
+function sortKey(p){
+  const dd=dday(p.마감일), d = dd===null?14:(dd<0?1000-dd:dd), k=km(p), w=+$('w').value;
+  const s=$('sort').value;
+  if(s==='dead') return [dd===null?1e6:(dd<0?2e6-dd:dd), k??1e5];
+  if(s==='near') return [k??1e5, d];
+  return [d + (k??300)/w, d];
+}
 function render(){
-  const showClosed=$('fClosed').checked, showEx=$('fEx').checked, todayOnly=$('fTodayOnly').checked;
-  let rows = POSTS.items.filter(p => (p.등록일||p.첫발견) >= SINCE);
-  rows = rows.filter(p => {
-    const dd=dday(p.마감일), ex=isEx(p) || !!(p.학습제외 && !FB.restored[p.id]);
-    if(!showClosed && dd!==null && dd<0) return false;
-    if(!showEx && ex) return false;
-    if(todayOnly && p.첫발견!==TODAY) return false;
-    return true;
-  });
-  rows.sort((a,b)=>{ const x=dday(a.마감일), y=dday(b.마감일);
-    const ka = x===null?1e6:(x<0?2e6-x:x), kb = y===null?1e6:(y<0?2e6-y:y);
-    return ka-kb || (b.등록일||'').localeCompare(a.등록일||''); });
+  for(const t of ['위원','임원','키워드']) $('n'+t).textContent = t==='키워드'&&!kwList().length ? '' : '('+pool(t).filter(visible).length+')';
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on', b.dataset.tab===TAB));
+  $('kwRow').hidden = TAB!=='키워드';
+  $('w').hidden = $('wLbl').hidden = $('sort').value!=='mix';
+  let rows = pool(TAB).filter(visible).map(p=>({p, k:sortKey(p)}));
+  rows.sort((a,b)=> a.k[0]-b.k[0] || a.k[1]-b.k[1] || (b.p.등록일||'').localeCompare(a.p.등록일||''));
+  rows = rows.map(x=>x.p);
   const nToday = rows.filter(p=>p.첫발견===TODAY).length;
-  $('meta').textContent = `기준일 ${TODAY} · 최근 ${CFG.days}일(${SINCE}~) 게시 · ${rows.length}건 (오늘 새로 ${nToday}건) · 마감 임박순 · 데이터 ${POSTS.generated||'-'}${POSTS.scope?' · '+POSTS.scope:''}`;
+  const reg = REG.size ? [...REG].join('·') : '전국';
+  $('meta').textContent = `기준일 ${TODAY} · 최근 ${CFG.days}일(${SINCE}~) 게시 · ${reg} · ${rows.length}건 (오늘 새로 ${nToday}건) · 데이터 ${POSTS.generated||'-'}`;
+  $('locInfo').textContent = ME ? '기준: '+ME.label : '';
+  if(TAB==='키워드') $('kwInfo').textContent = kwList().length ? `수집 공고 + 최근 ${CFG.days}일 전체 게시물 제목 ${INDEX.items.length.toLocaleString()}건에서 검색` : '키워드를 입력하세요';
   $('tb').innerHTML = rows.map(p=>{
-    const dd=dday(p.마감일), ex=isEx(p), lx=p.학습제외&&!FB.restored[p.id];
+    const dd=dday(p.마감일), ex=isEx(p), l=lx(p), k=km(p);
     const cls = dd===null?'unk':(dd<=2?'urg':'soon');
     const dtxt = dd===null?'<span class="unk">미확인<span class="d">본문 확인</span></span>':
       `${esc(p.마감일)}<span class="d ${cls}">${dd<0?'마감':dd===0?'오늘 마감':'D-'+dd}</span>`;
-    const sub = [p.접수기간, p.게시판&&('게시판: '+p.게시판), p.비고, lx&&('※ '+p.학습제외)].filter(Boolean).map(esc).join(' · ');
-    return `<tr class="${p.첫발견===TODAY?'today':''} ${ex||lx?'x':''}" data-id="${p.id}">
-      <td class="dl ${cls}">${dtxt}</td><td class="org">${esc(p.기관명)}</td>
-      <td><div class="ti">${esc(p.제목)}${p.첫발견===TODAY?'<span class="badge">오늘</span>':''}</div><div class="sub">등록 ${esc(p.등록일)}${sub?' · '+sub:''}</div></td>
+    const sub = [p.접수기간, p.게시판&&('게시판: '+p.게시판), p.비고, l&&('※ '+p.학습제외)].filter(Boolean).map(esc).join(' · ');
+    const isT = p.첫발견===TODAY;
+    return `<tr class="${isT?'today':''} ${ex||l?'x':''}" data-id="${esc(p.id)}">
+      <td class="dl ${cls}">${dtxt}</td><td class="org">${esc(p.기관명)}<span class="km">${regionOf(p)}${k!=null?' · '+Math.round(k)+'km':''}</span></td>
+      <td><div class="ti">${esc(p.제목)}${isT?'<span class="badge">오늘</span>':''}</div><div class="sub">등록 ${esc(p.등록일)}${sub?' · '+sub:''}</div></td>
       <td class="url">${esc(p.url)}</td><td class="go"><a href="${esc(p.url)}" target="_blank" rel="noopener">열기</a></td>
-      <td class="ex"><input type="checkbox" title="해당없음" ${ex||lx?'checked':''}></td></tr>`;
+      <td class="ex">${String(p.id).startsWith('i')?'':`<input type="checkbox" title="해당없음" ${ex||l?'checked':''}>`}</td></tr>`;
   }).join('');
   $('empty').hidden = rows.length>0;
+  $('empty').textContent = TAB==='키워드'&&!kwList().length ? '위에 키워드를 입력하세요.' : '표시할 공고가 없습니다.';
 }
+function renderRegions(){
+  const chips = [['전국',!REG.size],['수도권',METRO.every(r=>REG.has(r))&&REG.size===3]].concat(SIDO.map(([k])=>[k==='중앙'?'중앙부처':k, REG.has(k)]));
+  $('regions').innerHTML = '<span class="lbl">지역</span>' + chips.map(([k,on])=>`<button class="chip ${on?'on':''}" data-r="${k}">${k}</button>`).join('');
+}
+$('regions').onclick = e => { const r=e.target.dataset&&e.target.dataset.r; if(!r) return;
+  if(r==='전국') REG.clear();
+  else if(r==='수도권') REG = new Set(METRO);
+  else { const k = r==='중앙부처'?'중앙':r; REG.has(k)?REG.delete(k):REG.add(k); }
+  ls.set('regions',[...REG]); renderRegions(); render(); };
 
 async function toggleEx(id, on){
   const p = POSTS.items.find(x=>x.id===id); if(!p) return;
@@ -152,7 +245,7 @@ async function toggleEx(id, on){
       const cur = await getJson('feedback.json').catch(()=>({data:{excluded:{},restored:{}},sha:null}));
       const m = cur.data; m.excluded=m.excluded||{}; m.restored=m.restored||{};
       if(on){ m.excluded[id]=FB.excluded[id]; delete m.restored[id]; } else { delete m.excluded[id]; if(FB.restored[id]) m.restored[id]=FB.restored[id]; }
-      fbSha = await putJson('feedback.json', m, cur.sha, (on?'해당없음: ':'복원: ')+p.제목.slice(0,40)); FB=m; ls.set('fb_local',FB); return;
+      await putJson('feedback.json', m, cur.sha, (on?'해당없음: ':'복원: ')+p.제목.slice(0,40)); FB=m; ls.set('fb_local',FB); return;
     }catch(e){ await new Promise(r=>setTimeout(r,800)); } }
   alert('해당없음 저장 실패 — 토큰 권한을 확인하세요(이 기기에는 임시 저장됨).');
 }
@@ -162,23 +255,25 @@ function showStatus(st){
   const on = st.state==='running', pct = st.total? Math.round(100*st.done/st.total):0;
   $('prog').classList.toggle('on', on || st.state==='requested');
   $('ptext').innerHTML = st.state==='requested' ? '업데이트 요청됨 — PC 조사 프로그램이 곧 시작합니다…' :
-    `<b>업데이트중입니다</b> · 검색 사이트 ${st.done.toLocaleString()} / ${st.total.toLocaleString()} 완료 (${pct}%) · 새 공고 ${st.found||0}건 · 시작 ${st.started||''}`;
+    `<b>업데이트중입니다</b> · 검색 사이트 ${(st.done||0).toLocaleString()} / ${(st.total||0).toLocaleString()} 완료 (${pct}%) · 새 공고 ${st.found||0}건 · 시작 ${st.started||''}${st.keywords?' · 키워드: '+esc(st.keywords):''}`;
   $('pfill').style.width = pct+'%';
-  if(!on && st.finished) $('meta').dataset.last = st.finished;
 }
-
-async function requestRun(){
+async function requestRun(extra){
   if(!online || !token()) return false;
   try{ const cur = await getJson('request.json').catch(()=>({sha:null}));
-    await putJson('request.json', {requested:new Date().toISOString(), ua:navigator.userAgent.slice(0,60)}, cur.sha, '업데이트 요청'); return true;
+    const body = {requested:new Date().toISOString(), ua:navigator.userAgent.slice(0,60)}; if(extra&&extra.length) body.keywords = extra;
+    await putJson('request.json', body, cur.sha, extra?'정밀검색 요청: '+extra.join(','):'업데이트 요청'); return true;
   }catch(e){ return false; }
 }
-
 let lastGen = POSTS.generated;
+async function reload(){
+  try{ POSTS = await getRaw('posts.json'); lastGen=POSTS.generated; }catch(e){}
+  try{ INDEX = await getRaw('index.json'); }catch(e){}
+}
 async function poll(){
   try{
     const st = (await getJson('status.json')).data; showStatus(st);
-    if(st.generated && st.generated!==lastGen){ POSTS=(await getJson('posts.json')).data; lastGen=POSTS.generated; render(); }
+    if(st.generated && st.generated!==lastGen){ await reload(); render(); }
     setTimeout(poll, st.state==='running'||st.state==='requested' ? (token()?15000:60000) : (token()?60000:180000));
   }catch(e){ setTimeout(poll, 120000); }
 }
@@ -186,19 +281,30 @@ async function poll(){
 async function init(){
   FB = ls.get('fb_local', FB);
   ['fClosed','fEx','fTodayOnly'].forEach(k=>{ $(k).checked=ls.get('f_'+k,false); $(k).onchange=()=>{ls.set('f_'+k,$(k).checked);render();}; });
+  $('sort').value = ls.get('sort','mix'); $('w').value = ls.get('w','20');
+  $('sort').onchange=()=>{ls.set('sort',$('sort').value);render();}; $('w').onchange=()=>{ls.set('w',$('w').value);render();};
+  $('kw').value = ls.get('kw',''); $('kw').oninput=()=>{ls.set('kw',$('kw').value);render();};
+  $('tabs').onclick = e => { const b=e.target.closest('button'); if(!b) return; TAB=b.dataset.tab; ls.set('tab',TAB); render(); };
+  $('loc').onkeydown = async e => { if(e.key!=='Enter'||!$('loc').value.trim()) return;
+    $('locInfo').textContent='찾는 중…'; try{ ME=await geocode($('loc').value.trim()); ls.set('me',ME); }catch(err){ alert('위치를 찾지 못했습니다. 시·구·동이나 건물명으로 다시 입력해 보세요.'); } render(); };
+  $('btnGeo').onclick = () => navigator.geolocation ? navigator.geolocation.getCurrentPosition(
+    p=>{ ME={lat:p.coords.latitude, lon:p.coords.longitude, label:'현재 위치'}; ls.set('me',ME); render(); },
+    ()=>alert('현재 위치를 가져오지 못했습니다(브라우저 위치 권한 확인).')) : alert('이 브라우저는 위치 기능을 지원하지 않습니다.');
   $('tb').addEventListener('change', e=>{ if(e.target.type==='checkbox') toggleEx(e.target.closest('tr').dataset.id, e.target.checked); });
   $('btnSet').onclick=()=>{ $('tok').value=token(); $('dlg').showModal(); };
   $('tokSave').onclick=()=>{ ls.set('gh_token',$('tok').value.trim()); $('dlg').close(); };
   $('tokDel').onclick=()=>{ ls.set('gh_token',''); $('dlg').close(); };
   $('btnRun').onclick=async()=>{ if(!online){alert('PC에서는 실행.bat 으로 업데이트합니다.');return;} if(!token()){$('dlg').showModal();return;}
-    if(await requestRun()){ showStatus({state:'requested'}); } };
-  render(); showStatus(window.STATUS);
+    if(await requestRun()) showStatus({state:'requested'}); };
+  $('btnKwDeep').onclick=async()=>{ const ks=kwList(); if(!ks.length){alert('키워드를 입력하세요.');return;}
+    if(!online){alert('PC에서는: 실행.bat 키워드 "'+ks.join(',')+'"');return;} if(!token()){$('dlg').showModal();return;}
+    if(await requestRun(ks)) showStatus({state:'requested'}); };
+  renderRegions(); render(); showStatus(window.STATUS);
   if(online){
-    try{ POSTS=(await getJson('posts.json')).data; lastGen=POSTS.generated; }catch(e){}
+    await reload();
     try{ const f=await getJson('feedback.json'); FB=f.data; FB.excluded=FB.excluded||{}; FB.restored=FB.restored||{}; ls.set('fb_local',FB); }catch(e){}
     render();
-    // 창을 연 순간 새 업데이트 요청(토큰 있는 기기) — 이미 조사 중이면 PC가 무시
-    // 단, 방금 끝난 자동 조사가 띄운 창(?fresh=1)이거나 이미 조사 중이면 요청하지 않음
+    // 창을 연 순간 새 업데이트 요청(토큰 있는 기기). 자동 조사 직후 띄운 창(?fresh=1)이거나 이미 조사 중이면 요청 안 함
     const fresh = new URLSearchParams(location.search).has('fresh');
     let running = false; try{ const st=(await getJson('status.json')).data; showStatus(st); running = st.state==='running'; }catch(e){}
     if(token() && !fresh && !running) { if(await requestRun()) showStatus({state:'requested'}); }
