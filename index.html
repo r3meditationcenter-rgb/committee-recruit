@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>위원 모집 공고</title>
+<style>
+:root{--bg:#f7f7f8;--card:#fff;--fg:#1c1c1f;--mut:#6b6b73;--line:#e2e2e6;--acc:#1f5fd1;--today:#fff4c2;--todayb:#e0a800;--urg:#c62828;--ok:#1b7a35;--bar:#1f5fd1}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#121214;--card:#1b1b1f;--fg:#ececef;--mut:#a0a0aa;--line:#2d2d33;--acc:#7aa7ff;--today:#3a3110;--todayb:#e5c15a;--urg:#ff7070;--ok:#6fd38a;--bar:#7aa7ff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 'Malgun Gothic','Apple SD Gothic Neo',system-ui,sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 16px 8px;border-bottom:1px solid var(--line)}
+h1{font-size:19px;margin:0}
+.meta{color:var(--mut);font-size:12.5px;margin-top:2px}
+.prog{display:none;margin-top:8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+.prog.on{display:block}
+.prog b{color:var(--acc)}
+.track{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:6px}
+.fill{height:100%;width:0;background:var(--bar);transition:width .6s}
+.tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;font-size:13px}
+.tools label,.tools button{border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:14px;padding:3px 10px;cursor:pointer;font:inherit}
+.legend{display:inline-flex;align-items:center;gap:4px;color:var(--mut)}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--today);border:1px solid var(--todayb)}
+main{padding:10px 16px 40px}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+th,td{padding:8px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:12.5px;color:var(--mut);font-weight:600;background:var(--card)}
+td.dl{white-space:nowrap;font-weight:700}
+td.dl .d{display:block;font-size:12px;font-weight:600}
+.urg{color:var(--urg)} .soon{color:var(--ok)} .unk{color:var(--mut);font-weight:400}
+td.url{font-size:12px;color:var(--mut);word-break:break-all;max-width:320px}
+td.go a{display:inline-block;padding:3px 10px;border-radius:12px;background:var(--acc);color:#fff;text-decoration:none;white-space:nowrap}
+tr.today td{background:var(--today)}
+tr.today td:first-child{box-shadow:inset 4px 0 0 var(--todayb)}
+.badge{display:inline-block;font-size:11px;padding:0 6px;border-radius:8px;background:var(--todayb);color:#000;margin-left:4px;vertical-align:1px}
+.sub{color:var(--mut);font-size:12px;margin-top:2px}
+tr.x{opacity:.45} tr.x .ti{text-decoration:line-through}
+.empty{padding:30px;text-align:center;color:var(--mut)}
+dialog{border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--fg);max-width:520px;width:calc(100% - 32px)}
+dialog input{width:100%;padding:6px;margin:6px 0;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg)}
+@media (max-width:760px){
+  thead{display:none} table,tbody,tr,td{display:block;width:100%}
+  tr{border-bottom:1px solid var(--line);padding:8px 10px;position:relative}
+  td{border:0;padding:2px 0} td.url{max-width:none}
+  td.dl{display:inline-block;width:auto;margin-right:8px} td.org{display:inline-block;width:auto;color:var(--mut)}
+  td.ex{position:absolute;right:10px;top:8px;width:auto}
+  td.go{display:inline-block;width:auto}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>위원 모집 공고 <span id="scope" class="meta"></span></h1>
+  <div class="meta" id="meta">불러오는 중…</div>
+  <div class="prog" id="prog"><span id="ptext"></span><div class="track"><div class="fill" id="pfill"></div></div></div>
+  <div class="tools">
+    <span class="legend"><span class="sw"></span> 오늘 새로 수집</span>
+    <label><input type="checkbox" id="fClosed"> 마감 포함</label>
+    <label><input type="checkbox" id="fEx"> 해당없음·학습제외 보기</label>
+    <label><input type="checkbox" id="fTodayOnly"> 오늘 것만</label>
+    <button id="btnRun" title="지금 다시 조사 요청">지금 업데이트</button>
+    <button id="btnSet" title="GitHub 연결 설정">⚙ 설정</button>
+  </div>
+</header>
+<main>
+  <table>
+    <thead><tr><th>모집마감일</th><th>기관명</th><th>제목</th><th>링크주소</th><th>링크</th><th>해당없음</th></tr></thead>
+    <tbody id="tb"></tbody>
+  </table>
+  <div class="empty" id="empty" hidden>표시할 공고가 없습니다.</div>
+</main>
+<dialog id="dlg">
+  <h3 style="margin-top:0">GitHub 연결 (기기마다 1회)</h3>
+  <p class="sub">'해당없음' 체크 저장과 '지금 업데이트' 요청에 필요합니다. 이 저장소에만 Contents 읽기·쓰기 권한을 준 Fine-grained 토큰을 넣으세요. 토큰은 이 기기 브라우저에만 저장됩니다.</p>
+  <input id="tok" type="password" placeholder="github_pat_…">
+  <div style="display:flex;gap:8px;justify-content:flex-end"><button id="tokDel">삭제</button><button id="tokSave">저장</button></div>
+</dialog>
+<script src="config.js"></script>
+<script src="data/posts.js" onerror="0"></script>
+<script src="data/status.js" onerror="0"></script>
+<script>
+const CFG = Object.assign({owner:'', repo:'', branch:'data', days:10}, window.SITE_CONFIG||{});
+const $ = id => document.getElementById(id);
+const ls = {get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const token = () => ls.get('gh_token','');
+const online = !!(CFG.owner && CFG.repo) && location.protocol.startsWith('http');
+const ymd = d => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const TODAY = ymd(new Date());
+const SINCE = ymd(new Date(Date.now()-CFG.days*864e5));
+let POSTS = window.POSTS||{items:[]}, FB = {excluded:{}, restored:{}}, fbSha = null;
+
+async function gh(path, opt={}){
+  const h = {'Accept':'application/vnd.github+json'}; if(token()) h.Authorization='Bearer '+token();
+  const r = await fetch(`https://api.github.com/repos/${CFG.owner}/${CFG.repo}/contents/${path}?ref=${CFG.branch}&t=${Date.now()}`, Object.assign({headers:h, cache:'no-store'}, opt));
+  if(!r.ok) throw new Error(r.status);
+  return r.json();
+}
+const b64d = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g,'')), c=>c.charCodeAt(0)));
+const b64e = s => btoa(String.fromCharCode(...new TextEncoder().encode(s)));
+async function getJson(path){ const j = await gh(path); let c=j.content;
+  if(!c && j.git_url){ const h={'Accept':'application/vnd.github+json'}; if(token()) h.Authorization='Bearer '+token(); c=(await (await fetch(j.git_url,{headers:h})).json()).content; } // 1MB 초과
+  return {data: JSON.parse(b64d(c)), sha: j.sha}; }
+async function putJson(path, data, sha, msg){
+  const h = {'Accept':'application/vnd.github+json','Authorization':'Bearer '+token(),'Content-Type':'application/json'};
+  const r = await fetch(`https://api.github.com/repos/${CFG.owner}/${CFG.repo}/contents/${path}`, {method:'PUT', headers:h,
+    body: JSON.stringify({message:msg, content:b64e(JSON.stringify(data)), branch:CFG.branch, sha:sha||undefined})});
+  if(!r.ok) throw new Error(r.status); return (await r.json()).content.sha;
+}
+
+function dday(d){ if(!d) return null; return Math.round((new Date(d)-new Date(TODAY))/864e5); }
+function esc(s){ return String(s??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function isEx(p){ return !!FB.excluded[p.id] && !FB.restored[p.id]; }
+
+function render(){
+  const showClosed=$('fClosed').checked, showEx=$('fEx').checked, todayOnly=$('fTodayOnly').checked;
+  let rows = POSTS.items.filter(p => (p.등록일||p.첫발견) >= SINCE);
+  rows = rows.filter(p => {
+    const dd=dday(p.마감일), ex=isEx(p) || !!(p.학습제외 && !FB.restored[p.id]);
+    if(!showClosed && dd!==null && dd<0) return false;
+    if(!showEx && ex) return false;
+    if(todayOnly && p.첫발견!==TODAY) return false;
+    return true;
+  });
+  rows.sort((a,b)=>{ const x=dday(a.마감일), y=dday(b.마감일);
+    const ka = x===null?1e6:(x<0?2e6-x:x), kb = y===null?1e6:(y<0?2e6-y:y);
+    return ka-kb || (b.등록일||'').localeCompare(a.등록일||''); });
+  const nToday = rows.filter(p=>p.첫발견===TODAY).length;
+  $('meta').textContent = `기준일 ${TODAY} · 최근 ${CFG.days}일(${SINCE}~) 게시 · ${rows.length}건 (오늘 새로 ${nToday}건) · 마감 임박순 · 데이터 ${POSTS.generated||'-'}${POSTS.scope?' · '+POSTS.scope:''}`;
+  $('tb').innerHTML = rows.map(p=>{
+    const dd=dday(p.마감일), ex=isEx(p), lx=p.학습제외&&!FB.restored[p.id];
+    const cls = dd===null?'unk':(dd<=2?'urg':'soon');
+    const dtxt = dd===null?'<span class="unk">미확인<span class="d">본문 확인</span></span>':
+      `${esc(p.마감일)}<span class="d ${cls}">${dd<0?'마감':dd===0?'오늘 마감':'D-'+dd}</span>`;
+    const sub = [p.접수기간, p.게시판&&('게시판: '+p.게시판), p.비고, lx&&('※ '+p.학습제외)].filter(Boolean).map(esc).join(' · ');
+    return `<tr class="${p.첫발견===TODAY?'today':''} ${ex||lx?'x':''}" data-id="${p.id}">
+      <td class="dl ${cls}">${dtxt}</td><td class="org">${esc(p.기관명)}</td>
+      <td><div class="ti">${esc(p.제목)}${p.첫발견===TODAY?'<span class="badge">오늘</span>':''}</div><div class="sub">등록 ${esc(p.등록일)}${sub?' · '+sub:''}</div></td>
+      <td class="url">${esc(p.url)}</td><td class="go"><a href="${esc(p.url)}" target="_blank" rel="noopener">열기</a></td>
+      <td class="ex"><input type="checkbox" title="해당없음" ${ex||lx?'checked':''}></td></tr>`;
+  }).join('');
+  $('empty').hidden = rows.length>0;
+}
+
+async function toggleEx(id, on){
+  const p = POSTS.items.find(x=>x.id===id); if(!p) return;
+  if(on){ FB.excluded[id]={제목:p.제목, 기관명:p.기관명, at:new Date().toISOString()}; delete FB.restored[id]; }
+  else { if(FB.excluded[id]) delete FB.excluded[id]; else FB.restored[id]={제목:p.제목, 기관명:p.기관명, at:new Date().toISOString()}; }
+  ls.set('fb_local', FB); render();
+  if(!online) return;
+  if(!token()){ $('dlg').showModal(); return; }
+  for(let i=0;i<3;i++){ try{
+      const cur = await getJson('feedback.json').catch(()=>({data:{excluded:{},restored:{}},sha:null}));
+      const m = cur.data; m.excluded=m.excluded||{}; m.restored=m.restored||{};
+      if(on){ m.excluded[id]=FB.excluded[id]; delete m.restored[id]; } else { delete m.excluded[id]; if(FB.restored[id]) m.restored[id]=FB.restored[id]; }
+      fbSha = await putJson('feedback.json', m, cur.sha, (on?'해당없음: ':'복원: ')+p.제목.slice(0,40)); FB=m; ls.set('fb_local',FB); return;
+    }catch(e){ await new Promise(r=>setTimeout(r,800)); } }
+  alert('해당없음 저장 실패 — 토큰 권한을 확인하세요(이 기기에는 임시 저장됨).');
+}
+
+function showStatus(st){
+  if(!st) return;
+  const on = st.state==='running', pct = st.total? Math.round(100*st.done/st.total):0;
+  $('prog').classList.toggle('on', on || st.state==='requested');
+  $('ptext').innerHTML = st.state==='requested' ? '업데이트 요청됨 — PC 조사 프로그램이 곧 시작합니다…' :
+    `<b>업데이트중입니다</b> · 검색 사이트 ${st.done.toLocaleString()} / ${st.total.toLocaleString()} 완료 (${pct}%) · 새 공고 ${st.found||0}건 · 시작 ${st.started||''}`;
+  $('pfill').style.width = pct+'%';
+  if(!on && st.finished) $('meta').dataset.last = st.finished;
+}
+
+async function requestRun(){
+  if(!online || !token()) return false;
+  try{ const cur = await getJson('request.json').catch(()=>({sha:null}));
+    await putJson('request.json', {requested:new Date().toISOString(), ua:navigator.userAgent.slice(0,60)}, cur.sha, '업데이트 요청'); return true;
+  }catch(e){ return false; }
+}
+
+let lastGen = POSTS.generated;
+async function poll(){
+  try{
+    const st = (await getJson('status.json')).data; showStatus(st);
+    if(st.generated && st.generated!==lastGen){ POSTS=(await getJson('posts.json')).data; lastGen=POSTS.generated; render(); }
+    setTimeout(poll, st.state==='running'||st.state==='requested' ? (token()?15000:60000) : (token()?60000:180000));
+  }catch(e){ setTimeout(poll, 120000); }
+}
+
+async function init(){
+  FB = ls.get('fb_local', FB);
+  ['fClosed','fEx','fTodayOnly'].forEach(k=>{ $(k).checked=ls.get('f_'+k,false); $(k).onchange=()=>{ls.set('f_'+k,$(k).checked);render();}; });
+  $('tb').addEventListener('change', e=>{ if(e.target.type==='checkbox') toggleEx(e.target.closest('tr').dataset.id, e.target.checked); });
+  $('btnSet').onclick=()=>{ $('tok').value=token(); $('dlg').showModal(); };
+  $('tokSave').onclick=()=>{ ls.set('gh_token',$('tok').value.trim()); $('dlg').close(); };
+  $('tokDel').onclick=()=>{ ls.set('gh_token',''); $('dlg').close(); };
+  $('btnRun').onclick=async()=>{ if(!online){alert('PC에서는 실행.bat 으로 업데이트합니다.');return;} if(!token()){$('dlg').showModal();return;}
+    if(await requestRun()){ showStatus({state:'requested'}); } };
+  render(); showStatus(window.STATUS);
+  if(online){
+    try{ POSTS=(await getJson('posts.json')).data; lastGen=POSTS.generated; }catch(e){}
+    try{ const f=await getJson('feedback.json'); FB=f.data; FB.excluded=FB.excluded||{}; FB.restored=FB.restored||{}; ls.set('fb_local',FB); }catch(e){}
+    render();
+    // 창을 연 순간 새 업데이트 요청(토큰 있는 기기) — 이미 조사 중이면 PC가 무시
+    // 단, 방금 끝난 자동 조사가 띄운 창(?fresh=1)이거나 이미 조사 중이면 요청하지 않음
+    const fresh = new URLSearchParams(location.search).has('fresh');
+    let running = false; try{ const st=(await getJson('status.json')).data; showStatus(st); running = st.state==='running'; }catch(e){}
+    if(token() && !fresh && !running) { if(await requestRun()) showStatus({state:'requested'}); }
+    if(fresh) history.replaceState(null,'',location.pathname);
+    poll();
+  }
+}
+init();
+</script>
+</body>
+</html>
