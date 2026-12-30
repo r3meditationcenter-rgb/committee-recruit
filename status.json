@@ -1,1 +1,1 @@
-{"started": "2026-12-30 16:20:37", "generated": "2026-12-30 15:44", "reason": "schedule", "dry": false, "keywords": "", "state": "running", "total": 4452, "done": 1, "found": 0, "updated": "2026-12-30 16:21:09"}
+{"started": "2026-12-30 16:20:37", "generated": "2026-12-30 15:44", "reason": "schedule", "dry": false, "keywords": "", "state": "error", "error": "BrowserContext.new_page: Target page, context or browser has been closed", "finished": "2026-12-30 16:21:14", "updated": "2026-12-30 16:21:14"}
