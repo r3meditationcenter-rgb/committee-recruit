@@ -279,12 +279,13 @@ async function toggleEx(id, on){
   alert('해당없음 저장 실패 — 토큰 권한을 확인하세요(이 기기에는 임시 저장됨).');
 }
 
+const orgTxt = st => st.orgs_total ? `기관 ${(st.orgs_done||0).toLocaleString()} / ${st.orgs_total.toLocaleString()}곳 완료 · 검색어 ${st.stage}/${st.stages}단계('${esc(st.kw||'')}')` : `게시판 ${(st.done||0).toLocaleString()} / ${(st.total||0).toLocaleString()}`;
 function showStatus(st){
   if(!st) return;
   const on = st.state==='running', pct = st.total? Math.round(100*st.done/st.total):0;
   $('prog').classList.toggle('on', on || st.state==='requested');
   $('ptext').innerHTML = st.state==='requested' ? '업데이트 요청됨 — PC 조사 프로그램이 곧 시작합니다…' :
-    `<b>업데이트중입니다</b> · 검색 사이트 ${(st.done||0).toLocaleString()} / ${(st.total||0).toLocaleString()} 완료 (${pct}%) · 새 공고 ${st.found||0}건 · 시작 ${st.started||''}${st.keywords?' · 키워드: '+esc(st.keywords):''}`;
+    `<b>업데이트중입니다</b> · ${orgTxt(st)} · 전체 ${pct}% · 새 공고 ${st.found||0}건 · 시작 ${st.started||''}${st.keywords?' · 키워드: '+esc(st.keywords):''}`;
   $('pfill').style.width = pct+'%';
 }
 async function requestRun(extra){
