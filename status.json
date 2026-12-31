@@ -1,1 +1,1 @@
-{"state": "idle", "finished": "2026-12-31 14:28:18", "generated": "2026-12-31 14:28", "started": "2026-12-31 14:05:16", "new": 120, "found": 937, "reason": "coverage", "updated": "2026-12-31 14:28:18"}
+{"started": "2026-12-31 16:00:02", "generated": "2026-12-31 14:28", "reason": "schedule", "dry": false, "keywords": "", "state": "running", "total": 0, "done": 0, "found": 0, "updated": "2026-12-31 16:00:02"}
